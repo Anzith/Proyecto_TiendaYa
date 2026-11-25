@@ -1,0 +1,30 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/catalogo" text=""></ion-back-button>
+    </ion-buttons>
+    <ion-title>Detalle</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  @if (producto(); as p) {
+    <img class="img-placeholder imagen" [src]="p.imagen" [alt]="p.nombre" />
+    <span class="categoria">{{ p.categoria }}</span>
+    <h1>{{ p.nombre }}</h1>
+    <p class="variante">{{ p.variante }}</p>
+    <p class="precio">$ {{ p.precio | number: '1.2-2' }}</p>
+    <p class="descripcion">{{ p.descripcion }}</p>
+  } @else {
+    <p>Producto no encontrado.</p>
+  }
+</ion-content>
+
+@if (producto()) {
+  <ion-footer class="ion-no-border ion-padding">
+    <ion-button expand="block" (click)="agregar()">
+      <ion-icon slot="start" name="add"></ion-icon>
+      Agregar al carrito
+    </ion-button>
+  </ion-footer>
+}

@@ -1,0 +1,33 @@
+.imagen {
+  aspect-ratio: 1;
+  border-radius: var(--tienda-radio);
+  max-width: 480px;
+  margin: 0 auto 16px;
+}
+
+.categoria {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  color: #777;
+}
+
+h1 {
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin: 4px 0;
+}
+
+.variante {
+  color: #666;
+  margin: 0;
+}
+
+.precio {
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.descripcion {
+  color: #444;
+  line-height: 1.5;
+}

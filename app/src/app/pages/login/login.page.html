@@ -1,0 +1,69 @@
+<ion-content class="ion-padding">
+  <div class="contenedor">
+    <div class="logo">LOGO</div>
+    <h1>Bienvenido a TiendaYa</h1>
+    <p class="subtitulo">Inicia sesión para comprar y ver tus pedidos</p>
+
+    <ion-card class="formulario">
+      <ion-card-content>
+        <form (ngSubmit)="iniciarSesion()" novalidate>
+          <ion-list lines="none">
+            <div class="campo">
+              <ion-input
+                label="Correo electrónico"
+                labelPlacement="stacked"
+                fill="outline"
+                type="email"
+                inputmode="email"
+                placeholder="nombre@correo.com"
+                name="correo"
+                [(ngModel)]="correo"
+                (ionInput)="errorCorreo.set('')"
+              ></ion-input>
+            </div>
+            @if (errorCorreo()) {
+              <p class="error-campo">{{ errorCorreo() }}</p>
+            }
+
+            <div class="campo">
+              <ion-input
+                label="Contraseña"
+                labelPlacement="stacked"
+                fill="outline"
+                [type]="mostrarContrasena() ? 'text' : 'password'"
+                placeholder="••••••••"
+                name="contrasena"
+                [(ngModel)]="contrasena"
+                (ionInput)="errorContrasena.set('')"
+              >
+                <ion-button fill="clear" slot="end" size="small" (click)="alternarContrasena()">
+                  {{ mostrarContrasena() ? 'Ocultar' : 'Mostrar' }}
+                </ion-button>
+              </ion-input>
+            </div>
+            @if (errorContrasena()) {
+              <p class="error-campo">{{ errorContrasena() }}</p>
+            }
+          </ion-list>
+
+          <div class="olvido">
+            <a (click)="avisoProximamente()">¿Olvidaste tu contraseña?</a>
+          </div>
+
+          <ion-button expand="block" type="submit">Iniciar sesión</ion-button>
+        </form>
+
+        <div class="separador"><span>o</span></div>
+
+        <ion-button expand="block" fill="outline" (click)="continuarConGoogle()">Continuar con Google</ion-button>
+      </ion-card-content>
+    </ion-card>
+
+    <p class="registro">
+      ¿No tienes cuenta? <a (click)="avisoProximamente()"><strong>Regístrate</strong></a>
+    </p>
+    <ion-text>
+      <a class="invitado" (click)="explorarComoInvitado()">Explorar como invitado →</a>
+    </ion-text>
+  </div>
+</ion-content>
