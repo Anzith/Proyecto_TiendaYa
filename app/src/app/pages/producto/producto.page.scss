@@ -1,8 +1,23 @@
+
+.zoom-container {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto 16px;
+  overflow: hidden;
+  touch-action: none;
+  border-radius: var(--tienda-radio);
+}
+
 .imagen {
+  display: block;
+  width: 100%;
   aspect-ratio: 1;
   border-radius: var(--tienda-radio);
   max-width: 480px;
-  margin: 0 auto 16px;
+  margin: 0;
+  transform-origin: center center;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
 .categoria {
