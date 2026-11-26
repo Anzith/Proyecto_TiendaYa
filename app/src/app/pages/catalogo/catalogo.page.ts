@@ -9,10 +9,14 @@ import {
   viewChild,
   AfterViewInit,
   OnDestroy,
+  ViewChildren,
+  QueryList,
+  ElementRef,
 } from '@angular/core';
 
 import { DecimalPipe } from '@angular/common';
 import { Router } from '@angular/router';
+import { Subscription } from 'rxjs';
 
 import {
   IonBadge,
@@ -80,12 +84,17 @@ import { TiendaService } from '../../services/tienda.service';
   ],
 })
 export class CatalogoPage implements AfterViewInit, OnDestroy {
+
   protected readonly tienda = inject(TiendaService);
 
   private readonly router = inject(Router);
   private readonly toast = inject(ToastController);
   private readonly gestureController = inject(GestureController);
+
   private readonly buscador = viewChild.required(IonSearchbar);
+
+  @ViewChildren(IonCard, { read: ElementRef })
+  private tarjetas!: QueryList<ElementRef<HTMLElement>>;
 
   readonly categoria = input<string>();
 
@@ -98,10 +107,12 @@ export class CatalogoPage implements AfterViewInit, OnDestroy {
   protected readonly busqueda = signal('');
 
   private gestos: Gesture[] = [];
-  private temporizador?: ReturnType<typeof setTimeout>;
-  private longPressActivado = false;
+  private suscripcionTarjetas?: Subscription;
+
+  private temporizadorLongPress?: ReturnType<typeof setTimeout>;
+  private temporizadorClick?: ReturnType<typeof setTimeout>;
+
   private ignorarSiguienteClick = false;
-  private productoSeleccionado?: Producto;
 
   protected readonly productosFiltrados = computed(() => {
     const texto = this.busqueda().trim().toLowerCase();
@@ -138,70 +149,101 @@ export class CatalogoPage implements AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit(): void {
+    this.suscripcionTarjetas = this.tarjetas.changes.subscribe(() => {
+      this.crearGestos();
+    });
+
     this.crearGestos();
   }
 
   private crearGestos(): void {
-    const tarjetas = document.querySelectorAll('.tarjeta');
+    this.destruirGestos();
 
-    tarjetas.forEach((elemento) => {
-      const gesto = this.gestureController.create(
-        {
-          el: elemento as HTMLElement,
-          gestureName: 'long-press-producto',
-          threshold: 0,
+    this.tarjetas.forEach((referencia) => {
+      const elemento = referencia.nativeElement;
 
-          onStart: () => {
-            const id = elemento.getAttribute('data-producto-id');
+      const gesto = this.gestureController.create({
+        el: elemento,
+        gestureName: 'long-press-producto',
+        threshold: 0,
 
-            const producto = this.productosFiltrados().find(
-              (p) => String(p.id) === id,
-            );
+        onStart: (detalle) => {
+          const objetivo = detalle.event.target as HTMLElement | null;
 
-            if (!producto) return;
+          if (objetivo?.closest('ion-button')) {
+            return;
+          }
 
-            this.productoSeleccionado = producto;
-            this.longPressActivado = false;
+          this.cancelarTemporizadorLongPress();
 
-            this.temporizador = setTimeout(() => {
-              this.longPressActivado = true;
-              this.ignorarSiguienteClick = true;
+          const id = elemento.getAttribute('data-producto-id');
 
-              void this.mostrarOpcionesRapidas(producto);
-            }, 550);
-          },
+          const producto = this.productosFiltrados().find(
+            (p) => String(p.id) === id,
+          );
 
-          onMove: (detalle) => {
-            if (
-              Math.abs(detalle.deltaX) > 10 ||
-              Math.abs(detalle.deltaY) > 10
-            ) {
-              this.cancelarTemporizador();
+          if (!producto) return;
+
+          this.temporizadorLongPress = setTimeout(() => {
+            this.temporizadorLongPress = undefined;
+
+            this.ignorarSiguienteClick = true;
+
+            if (this.temporizadorClick) {
+              clearTimeout(this.temporizadorClick);
             }
-          },
 
-          onEnd: () => {
-            this.cancelarTemporizador();
-          },
+            this.temporizadorClick = setTimeout(() => {
+              this.ignorarSiguienteClick = false;
+              this.temporizadorClick = undefined;
+            }, 1500);
+
+            void this.mostrarOpcionesRapidas(producto);
+
+          }, 550);
         },
-        true,
-      );
+
+        onMove: (detalle) => {
+          if (
+            Math.abs(detalle.deltaX) > 10 ||
+            Math.abs(detalle.deltaY) > 10
+          ) {
+            this.cancelarTemporizadorLongPress();
+          }
+        },
+
+        onEnd: () => {
+          this.cancelarTemporizadorLongPress();
+        },
+      });
 
       gesto.enable(true);
       this.gestos.push(gesto);
     });
   }
 
-  private cancelarTemporizador(): void {
-    if (this.temporizador) {
-      clearTimeout(this.temporizador);
-      this.temporizador = undefined;
+  private cancelarTemporizadorLongPress(): void {
+    if (this.temporizadorLongPress) {
+      clearTimeout(this.temporizadorLongPress);
+      this.temporizadorLongPress = undefined;
     }
   }
 
-  ngOnDestroy(): void {
-    this.cancelarTemporizador();
+  private destruirGestos(): void {
+    this.cancelarTemporizadorLongPress();
+
     this.gestos.forEach((gesto) => gesto.destroy());
+    this.gestos = [];
+  }
+
+  ngOnDestroy(): void {
+    this.destruirGestos();
+
+    this.suscripcionTarjetas?.unsubscribe();
+
+    if (this.temporizadorClick) {
+      clearTimeout(this.temporizadorClick);
+    }
   }
 
   protected verTodo(): void {
@@ -212,6 +254,12 @@ export class CatalogoPage implements AfterViewInit, OnDestroy {
   protected abrirProducto(producto: Producto): void {
     if (this.ignorarSiguienteClick) {
       this.ignorarSiguienteClick = false;
+
+      if (this.temporizadorClick) {
+        clearTimeout(this.temporizadorClick);
+        this.temporizadorClick = undefined;
+      }
+
       return;
     }
 
@@ -272,6 +320,7 @@ export class CatalogoPage implements AfterViewInit, OnDestroy {
       });
 
       await aviso.present();
+
     } catch {
       const aviso = await this.toast.create({
         message: 'No se pudo actualizar el catálogo.',
@@ -280,6 +329,7 @@ export class CatalogoPage implements AfterViewInit, OnDestroy {
       });
 
       await aviso.present();
+
     } finally {
       await refresher.complete();
     }
