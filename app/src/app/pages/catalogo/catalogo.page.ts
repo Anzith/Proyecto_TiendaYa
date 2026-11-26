@@ -69,7 +69,8 @@ export class CatalogoPage {
   protected readonly busqueda = signal('');
 
   private temporizadorLongPress?: ReturnType<typeof setTimeout>;
-  private productoLongPressId: number | null = null;
+  private longPressActivado = false;
+  private ignorarSiguienteClick = false;
 
   protected readonly productosFiltrados = computed(() => {
     const texto = this.busqueda().trim().toLowerCase();
@@ -100,8 +101,8 @@ export class CatalogoPage {
   }
 
   protected abrirProducto(producto: Producto): void {
-    if (this.productoLongPressId === producto.id) {
-      this.productoLongPressId = null;
+    if (this.ignorarSiguienteClick) {
+      this.ignorarSiguienteClick = false;
       return;
     }
 
@@ -124,18 +125,14 @@ export class CatalogoPage {
 
   protected iniciarLongPress(producto: Producto): void {
     this.cancelarLongPress();
+    this.longPressActivado = false;
 
     this.temporizadorLongPress = setTimeout(() => {
       this.temporizadorLongPress = undefined;
-      this.productoLongPressId = producto.id;
+      this.longPressActivado = true;
+      this.ignorarSiguienteClick = true;
 
       void this.mostrarOpcionesRapidas(producto);
-
-      setTimeout(() => {
-        if (this.productoLongPressId === producto.id) {
-          this.productoLongPressId = null;
-        }
-      }, 1000);
     }, 550);
   }
 
@@ -143,6 +140,10 @@ export class CatalogoPage {
     if (this.temporizadorLongPress) {
       clearTimeout(this.temporizadorLongPress);
       this.temporizadorLongPress = undefined;
+    }
+
+    if (!this.longPressActivado) {
+      this.longPressActivado = false;
     }
   }
 
@@ -181,7 +182,7 @@ export class CatalogoPage {
       });
 
       await aviso.present();
-    } catch (error) {
+    } catch {
       const aviso = await this.toast.create({
         message: 'No se pudo actualizar el catálogo.',
         duration: 2000,
