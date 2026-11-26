@@ -1,15 +1,19 @@
+
 <ion-header class="ion-no-border">
   <ion-toolbar>
     <ion-buttons slot="start">
       <ion-menu-button></ion-menu-button>
     </ion-buttons>
+
     <div class="saludo">
       <span>Hola, {{ tienda.usuario() ?? 'invitado' }} 👋</span>
       <h1>¿Qué buscas hoy?</h1>
     </div>
+
     <ion-buttons slot="end">
       <ion-button class="boton-carrito" (click)="irAlCarrito()" aria-label="Ir al carrito">
         <ion-icon slot="icon-only" name="cart-outline"></ion-icon>
+
         @if (tienda.cantidadCarrito()) {
           <ion-badge color="primary">{{ tienda.cantidadCarrito() }}</ion-badge>
         }
@@ -19,6 +23,19 @@
 </ion-header>
 
 <ion-content>
+
+  <!-- PULL TO REFRESH -->
+  <ion-refresher
+    slot="fixed"
+    (ionRefresh)="actualizarCatalogo($event)"
+  >
+    <ion-refresher-content
+      pullingText="Desliza para actualizar"
+      refreshingSpinner="circles"
+      refreshingText="Actualizando productos..."
+    ></ion-refresher-content>
+  </ion-refresher>
+
   <div class="ion-padding-horizontal">
     <ion-searchbar
       placeholder="Buscar productos, marcas..."
@@ -29,7 +46,10 @@
 
     <div class="filtros">
       @for (f of filtros; track f) {
-        <ion-chip [class.activo]="filtro() === f" (click)="filtro.set(f)">
+        <ion-chip
+          [class.activo]="filtro() === f"
+          (click)="filtro.set(f)"
+        >
           <ion-label>{{ f }}</ion-label>
         </ion-chip>
       }
@@ -43,46 +63,84 @@
 
   <ion-grid class="grilla">
     <ion-row>
+
       @for (p of productosFiltrados(); track p.id) {
         <ion-col size="6" sizeMd="4" sizeLg="3">
-          <ion-card class="tarjeta" button (click)="abrirProducto(p)">
-            <img class="img-placeholder" [src]="p.imagen" [alt]="p.nombre" loading="lazy" />
+
+          <!-- PRODUCTO CON LONG PRESS -->
+          <ion-card
+            class="tarjeta"
+            button
+            (click)="abrirProducto(p)"
+            (pointerdown)="iniciarLongPress(p)"
+            (pointerup)="cancelarLongPress()"
+            (pointerleave)="cancelarLongPress()"
+            (pointercancel)="cancelarLongPress()"
+          >
+
+            <img
+              class="img-placeholder"
+              [src]="p.imagen"
+              [alt]="p.nombre"
+              loading="lazy"
+            />
+
             <ion-card-content>
               <p class="nombre">{{ p.nombre }}</p>
-              <p class="precio">$ {{ p.precio | number: '1.2-2' }}</p>
-              <ion-button expand="block" size="small" (click)="agregar($event, p)">
+
+              <p class="precio">
+                $ {{ p.precio | number: '1.2-2' }}
+              </p>
+
+              <ion-button
+                expand="block"
+                size="small"
+                (click)="agregar($event, p)"
+                (pointerdown)="$event.stopPropagation()"
+              >
                 <ion-icon slot="start" name="add"></ion-icon>
                 Agregar
               </ion-button>
+
             </ion-card-content>
           </ion-card>
+
         </ion-col>
       } @empty {
-        <ion-col size="12" class="vacio">No encontramos productos con esa búsqueda.</ion-col>
+        <ion-col size="12" class="vacio">
+          No encontramos productos con esa búsqueda.
+        </ion-col>
       }
+
     </ion-row>
   </ion-grid>
+
 </ion-content>
 
 <ion-footer>
   <ion-toolbar>
     <nav class="barra-inferior">
+
       <button class="activo" (click)="verTodo()">
         <ion-icon name="home"></ion-icon>
         <span>Inicio</span>
       </button>
+
       <button (click)="enfocarBuscador()">
         <ion-icon name="search-outline"></ion-icon>
         <span>Buscar</span>
       </button>
+
       <button (click)="irAlCarrito()">
         <ion-icon name="cart-outline"></ion-icon>
         <span>Carrito</span>
       </button>
+
       <button (click)="avisoProximamente()">
         <ion-icon name="person-outline"></ion-icon>
         <span>Perfil</span>
       </button>
+
     </nav>
   </ion-toolbar>
 </ion-footer>
