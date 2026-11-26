@@ -1,7 +1,19 @@
 
-import { Component, computed, effect, inject, input, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  viewChild,
+  AfterViewInit,
+  OnDestroy,
+} from '@angular/core';
+
 import { DecimalPipe } from '@angular/common';
 import { Router } from '@angular/router';
+
 import {
   IonBadge,
   IonButton,
@@ -23,9 +35,20 @@ import {
   IonRefresher,
   IonRefresherContent,
   ToastController,
+  Gesture,
+  GestureController,
 } from '@ionic/angular';
+
 import { addIcons } from 'ionicons';
-import { add, cartOutline, home, personOutline, searchOutline } from 'ionicons/icons';
+
+import {
+  add,
+  cartOutline,
+  home,
+  personOutline,
+  searchOutline,
+} from 'ionicons/icons';
+
 import { Categoria, Producto } from '../../models/producto';
 import { TiendaService } from '../../services/tienda.service';
 
@@ -56,28 +79,38 @@ import { TiendaService } from '../../services/tienda.service';
     IonRefresherContent,
   ],
 })
-export class CatalogoPage {
+export class CatalogoPage implements AfterViewInit, OnDestroy {
   protected readonly tienda = inject(TiendaService);
+
   private readonly router = inject(Router);
   private readonly toast = inject(ToastController);
+  private readonly gestureController = inject(GestureController);
   private readonly buscador = viewChild.required(IonSearchbar);
 
   readonly categoria = input<string>();
 
-  protected readonly filtros: ('Todo' | Categoria)[] = ['Todo', ...this.tienda.categorias];
+  protected readonly filtros: ('Todo' | Categoria)[] = [
+    'Todo',
+    ...this.tienda.categorias,
+  ];
+
   protected readonly filtro = signal<'Todo' | Categoria>('Todo');
   protected readonly busqueda = signal('');
 
-  private temporizadorLongPress?: ReturnType<typeof setTimeout>;
+  private gestos: Gesture[] = [];
+  private temporizador?: ReturnType<typeof setTimeout>;
   private longPressActivado = false;
   private ignorarSiguienteClick = false;
+  private productoSeleccionado?: Producto;
 
   protected readonly productosFiltrados = computed(() => {
     const texto = this.busqueda().trim().toLowerCase();
 
     return this.tienda
       .productos()
-      .filter((p) => this.filtro() === 'Todo' || p.categoria === this.filtro())
+      .filter(
+        (p) => this.filtro() === 'Todo' || p.categoria === this.filtro(),
+      )
       .filter(
         (p) =>
           !texto ||
@@ -87,12 +120,88 @@ export class CatalogoPage {
   });
 
   constructor() {
-    addIcons({ cartOutline, add, home, searchOutline, personOutline });
+    addIcons({
+      cartOutline,
+      add,
+      home,
+      searchOutline,
+      personOutline,
+    });
 
     effect(() => {
       const categoria = this.categoria();
-      this.filtro.set(this.filtros.find((f) => f === categoria) ?? 'Todo');
+
+      this.filtro.set(
+        this.filtros.find((f) => f === categoria) ?? 'Todo',
+      );
     });
+  }
+
+  ngAfterViewInit(): void {
+    this.crearGestos();
+  }
+
+  private crearGestos(): void {
+    const tarjetas = document.querySelectorAll('.tarjeta');
+
+    tarjetas.forEach((elemento) => {
+      const gesto = this.gestureController.create(
+        {
+          el: elemento as HTMLElement,
+          gestureName: 'long-press-producto',
+          threshold: 0,
+
+          onStart: () => {
+            const id = elemento.getAttribute('data-producto-id');
+
+            const producto = this.productosFiltrados().find(
+              (p) => String(p.id) === id,
+            );
+
+            if (!producto) return;
+
+            this.productoSeleccionado = producto;
+            this.longPressActivado = false;
+
+            this.temporizador = setTimeout(() => {
+              this.longPressActivado = true;
+              this.ignorarSiguienteClick = true;
+
+              void this.mostrarOpcionesRapidas(producto);
+            }, 550);
+          },
+
+          onMove: (detalle) => {
+            if (
+              Math.abs(detalle.deltaX) > 10 ||
+              Math.abs(detalle.deltaY) > 10
+            ) {
+              this.cancelarTemporizador();
+            }
+          },
+
+          onEnd: () => {
+            this.cancelarTemporizador();
+          },
+        },
+        true,
+      );
+
+      gesto.enable(true);
+      this.gestos.push(gesto);
+    });
+  }
+
+  private cancelarTemporizador(): void {
+    if (this.temporizador) {
+      clearTimeout(this.temporizador);
+      this.temporizador = undefined;
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.cancelarTemporizador();
+    this.gestos.forEach((gesto) => gesto.destroy());
   }
 
   protected verTodo(): void {
@@ -109,7 +218,10 @@ export class CatalogoPage {
     this.router.navigate(['/producto', producto.id]);
   }
 
-  protected async agregar(evento: Event, producto: Producto): Promise<void> {
+  protected async agregar(
+    evento: Event,
+    producto: Producto,
+  ): Promise<void> {
     evento.stopPropagation();
 
     this.tienda.agregarAlCarrito(producto);
@@ -123,31 +235,9 @@ export class CatalogoPage {
     await aviso.present();
   }
 
-  protected iniciarLongPress(producto: Producto): void {
-    this.cancelarLongPress();
-    this.longPressActivado = false;
-
-    this.temporizadorLongPress = setTimeout(() => {
-      this.temporizadorLongPress = undefined;
-      this.longPressActivado = true;
-      this.ignorarSiguienteClick = true;
-
-      void this.mostrarOpcionesRapidas(producto);
-    }, 550);
-  }
-
-  protected cancelarLongPress(): void {
-    if (this.temporizadorLongPress) {
-      clearTimeout(this.temporizadorLongPress);
-      this.temporizadorLongPress = undefined;
-    }
-
-    if (!this.longPressActivado) {
-      this.longPressActivado = false;
-    }
-  }
-
-  protected async mostrarOpcionesRapidas(producto: Producto): Promise<void> {
+  protected async mostrarOpcionesRapidas(
+    producto: Producto,
+  ): Promise<void> {
     const aviso = await this.toast.create({
       message: `Opciones rápidas: ${producto.nombre}`,
       duration: 3000,
