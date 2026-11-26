@@ -24,11 +24,7 @@
 
 <ion-content>
 
-  <!-- PULL TO REFRESH -->
-  <ion-refresher
-    slot="fixed"
-    (ionRefresh)="actualizarCatalogo($event)"
-  >
+  <ion-refresher slot="fixed" (ionRefresh)="actualizarCatalogo($event)">
     <ion-refresher-content
       pullingText="Desliza para actualizar"
       refreshingSpinner="circles"
@@ -63,11 +59,9 @@
 
   <ion-grid class="grilla">
     <ion-row>
-
       @for (p of productosFiltrados(); track p.id) {
         <ion-col size="6" sizeMd="4" sizeLg="3">
 
-          <!-- PRODUCTO CON LONG PRESS -->
           <ion-card
             class="tarjeta"
             button
@@ -77,7 +71,6 @@
             (pointerleave)="cancelarLongPress()"
             (pointercancel)="cancelarLongPress()"
           >
-
             <img
               class="img-placeholder"
               [src]="p.imagen"
@@ -101,7 +94,6 @@
                 <ion-icon slot="start" name="add"></ion-icon>
                 Agregar
               </ion-button>
-
             </ion-card-content>
           </ion-card>
 
@@ -111,7 +103,6 @@
           No encontramos productos con esa búsqueda.
         </ion-col>
       }
-
     </ion-row>
   </ion-grid>
 
@@ -120,7 +111,6 @@
 <ion-footer>
   <ion-toolbar>
     <nav class="barra-inferior">
-
       <button class="activo" (click)="verTodo()">
         <ion-icon name="home"></ion-icon>
         <span>Inicio</span>
@@ -140,7 +130,6 @@
         <ion-icon name="person-outline"></ion-icon>
         <span>Perfil</span>
       </button>
-
     </nav>
   </ion-toolbar>
 </ion-footer>
