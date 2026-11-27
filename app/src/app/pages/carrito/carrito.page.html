@@ -12,42 +12,38 @@
     <ion-list class="lista">
       @for (item of tienda.carrito(); track item.producto.id) {
         <ion-item-sliding>
-  <ion-item class="item">
-          <ion-thumbnail slot="start">
-            <img class="img-placeholder" [src]="item.producto.imagen" [alt]="item.producto.nombre" />
-          </ion-thumbnail>
-          <ion-label>
-            <h2>{{ item.producto.nombre }}</h2>
-            <p>{{ item.producto.variante }}</p>
-            <h3 class="precio">$ {{ item.producto.precio * item.cantidad | number: '1.2-2' }}</h3>
-          </ion-label>
-          <div class="acciones" slot="end">
-            <ion-button fill="clear" size="small" color="medium" (click)="eliminar(item)">
+          <ion-item class="item">
+            <ion-thumbnail slot="start">
+              <img class="img-placeholder" [src]="item.producto.imagen" [alt]="item.producto.nombre" />
+            </ion-thumbnail>
+            <ion-label>
+              <h2>{{ item.producto.nombre }}</h2>
+              <p>{{ item.producto.variante }}</p>
+              <h3 class="precio">$ {{ item.producto.precio * item.cantidad | number: '1.2-2' }}</h3>
+            </ion-label>
+            <div class="acciones" slot="end">
+              <ion-button fill="clear" size="small" color="medium" (click)="eliminar(item)">
+                <ion-icon slot="start" name="trash-outline"></ion-icon>
+                Eliminar
+              </ion-button>
+              <div class="cantidad">
+                <button (click)="tienda.cambiarCantidad(item.producto.id, -1)" [disabled]="item.cantidad <= 1" aria-label="Restar">
+                  <ion-icon name="remove"></ion-icon>
+                </button>
+                <span>{{ item.cantidad }}</span>
+                <button (click)="tienda.cambiarCantidad(item.producto.id, 1)" aria-label="Sumar">
+                  <ion-icon name="add"></ion-icon>
+                </button>
+              </div>
+            </div>
+          </ion-item>
+          <ion-item-options side="end">
+            <ion-item-option color="danger" (click)="eliminar(item)">
               <ion-icon slot="start" name="trash-outline"></ion-icon>
               Eliminar
-            </ion-button>
-            <div class="cantidad">
-              <button (click)="tienda.cambiarCantidad(item.producto.id, -1)" [disabled]="item.cantidad <= 1" aria-label="Restar">
-                <ion-icon name="remove"></ion-icon>
-              </button>
-              <span>{{ item.cantidad }}</span>
-              <button (click)="tienda.cambiarCantidad(item.producto.id, 1)" aria-label="Sumar">
-                <ion-icon name="add"></ion-icon>
-              </button>
-            </div>
-          </div>
-        
-</ion-item>
-
-<ion-item-options side="end">
-  <ion-item-option color="danger" (click)="eliminar(item)">
-    <ion-icon slot="start" name="trash-outline"></ion-icon>
-    Eliminar
-  </ion-item-option>
-</ion-item-options>
-
-</ion-item-sliding>
-
+            </ion-item-option>
+          </ion-item-options>
+        </ion-item-sliding>
       }
     </ion-list>
 

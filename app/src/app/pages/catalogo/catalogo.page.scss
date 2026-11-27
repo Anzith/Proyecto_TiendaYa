@@ -80,6 +80,9 @@ ion-searchbar {
 
 .tarjeta {
   margin: 0;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
   height: 100%;
   border: 1px solid var(--tienda-borde);
   border-radius: var(--tienda-radio);
@@ -87,6 +90,7 @@ ion-searchbar {
 
   img {
     aspect-ratio: 1;
+    pointer-events: none;
     margin: 8px;
     width: calc(100% - 16px);
     border-radius: 8px;

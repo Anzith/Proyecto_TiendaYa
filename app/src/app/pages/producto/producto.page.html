@@ -1,4 +1,3 @@
-
 <ion-header class="ion-no-border">
   <ion-toolbar>
     <ion-buttons slot="start">
@@ -10,26 +9,32 @@
 
 <ion-content class="ion-padding">
   @if (producto(); as p) {
-
-    <div class="zoom-container"
-         (touchstart)="iniciarZoom($event)"
-         (touchmove)="moverZoom($event)"
-         (touchend)="finalizarZoom()"
-         (touchcancel)="finalizarZoom()">
-
-      <img class="img-placeholder imagen"
-           [src]="p.imagen"
-           [alt]="p.nombre"
-           [style.transform]="'scale(' + escala + ')'" />
-
+    <div
+      class="zoom-container"
+      (touchstart)="iniciarZoom($event)"
+      (touchmove)="moverZoom($event)"
+      (touchend)="finalizarZoom($event)"
+      (touchcancel)="finalizarZoom($event)"
+      (dblclick)="restablecerZoom()"
+    >
+      <img
+        class="img-placeholder imagen"
+        [class.animando]="!pellizcando()"
+        [src]="p.imagen"
+        [alt]="p.nombre"
+        [style.transform]="'scale(' + escala() + ')'"
+        draggable="false"
+      />
     </div>
+    <p class="pista">
+      {{ escala() > 1 ? 'Doble toque para restablecer' : 'Pellizca la imagen para hacer zoom' }}
+    </p>
 
     <span class="categoria">{{ p.categoria }}</span>
     <h1>{{ p.nombre }}</h1>
     <p class="variante">{{ p.variante }}</p>
     <p class="precio">$ {{ p.precio | number: '1.2-2' }}</p>
     <p class="descripcion">{{ p.descripcion }}</p>
-
   } @else {
     <p>Producto no encontrado.</p>
   }

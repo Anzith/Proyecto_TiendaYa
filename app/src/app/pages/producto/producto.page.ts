@@ -1,5 +1,4 @@
-
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import {
   IonBackButton,
@@ -17,91 +16,90 @@ import { addIcons } from 'ionicons';
 import { add } from 'ionicons/icons';
 import { TiendaService } from '../../services/tienda.service';
 
+const ESCALA_MINIMA = 1;
+const ESCALA_MAXIMA = 3;
+const INTERVALO_DOBLE_TOQUE = 300;
+
 @Component({
   selector: 'app-producto',
   templateUrl: './producto.page.html',
   styleUrls: ['./producto.page.scss'],
-  imports: [
-    DecimalPipe,
-    IonHeader,
-    IonToolbar,
-    IonButtons,
-    IonBackButton,
-    IonTitle,
-    IonContent,
-    IonFooter,
-    IonButton,
-    IonIcon
-  ],
+  imports: [DecimalPipe, IonHeader, IonToolbar, IonButtons, IonBackButton, IonTitle, IonContent, IonFooter, IonButton, IonIcon],
 })
 export class ProductoPage {
   private readonly tienda = inject(TiendaService);
   private readonly toast = inject(ToastController);
   readonly id = input.required<string>();
 
-  protected readonly producto = computed(() =>
-    this.tienda.obtenerProducto(Number(this.id()))
-  );
+  protected readonly producto = computed(() => this.tienda.obtenerProducto(Number(this.id())));
+  protected readonly escala = signal(ESCALA_MINIMA);
+  protected readonly pellizcando = signal(false);
 
-  protected escala = 1;
   private distanciaInicial = 0;
-  private escalaInicial = 1;
+  private escalaInicial = ESCALA_MINIMA;
+  private huboPellizco = false;
+  private ultimoToque = 0;
 
   constructor() {
     addIcons({ add });
   }
 
-  protected iniciarZoom(event: TouchEvent): void {
-    if (event.touches.length === 2) {
-      this.distanciaInicial = this.obtenerDistancia(event);
-      this.escalaInicial = this.escala;
+  protected iniciarZoom(evento: TouchEvent): void {
+    if (evento.touches.length === 2) {
+      this.distanciaInicial = this.distancia(evento.touches);
+      this.escalaInicial = this.escala();
+      this.huboPellizco = true;
+      this.pellizcando.set(true);
     }
   }
 
-  protected moverZoom(event: TouchEvent): void {
-    if (event.touches.length === 2 && this.distanciaInicial > 0) {
-      const distanciaActual = this.obtenerDistancia(event);
-
-      this.escala = Math.min(
-        3,
-        Math.max(
-          1,
-          this.escalaInicial * distanciaActual / this.distanciaInicial
-        )
-      );
+  protected moverZoom(evento: TouchEvent): void {
+    if (evento.touches.length !== 2 || !this.distanciaInicial) {
+      return;
     }
+    const escala = (this.escalaInicial * this.distancia(evento.touches)) / this.distanciaInicial;
+    this.escala.set(Math.min(ESCALA_MAXIMA, Math.max(ESCALA_MINIMA, escala)));
   }
 
-  protected finalizarZoom(): void {
+  protected finalizarZoom(evento: TouchEvent): void {
+    if (evento.touches.length >= 2) {
+      return;
+    }
     this.distanciaInicial = 0;
-    this.escalaInicial = this.escala;
+    this.pellizcando.set(false);
+    if (evento.touches.length === 0) {
+      if (!this.huboPellizco) {
+        this.detectarDobleToque();
+      }
+      this.huboPellizco = false;
+    }
   }
 
-  private obtenerDistancia(event: TouchEvent): number {
-    const dedo1 = event.touches[0];
-    const dedo2 = event.touches[1];
-
-    return Math.hypot(
-      dedo2.clientX - dedo1.clientX,
-      dedo2.clientY - dedo1.clientY
-    );
+  protected restablecerZoom(): void {
+    this.escala.set(ESCALA_MINIMA);
   }
 
   protected async agregar(): Promise<void> {
     const producto = this.producto();
-
     if (!producto) {
       return;
     }
-
     this.tienda.agregarAlCarrito(producto);
-
-    const aviso = await this.toast.create({
-      message: `${producto.nombre} agregado al carrito`,
-      duration: 1200,
-      position: 'top'
-    });
-
+    const aviso = await this.toast.create({ message: `${producto.nombre} agregado al carrito`, duration: 1200, position: 'top' });
     await aviso.present();
+  }
+
+  private detectarDobleToque(): void {
+    const ahora = Date.now();
+    if (ahora - this.ultimoToque < INTERVALO_DOBLE_TOQUE) {
+      this.restablecerZoom();
+      this.ultimoToque = 0;
+      return;
+    }
+    this.ultimoToque = ahora;
+  }
+
+  private distancia(toques: TouchList): number {
+    return Math.hypot(toques[1].clientX - toques[0].clientX, toques[1].clientY - toques[0].clientY);
   }
 }
