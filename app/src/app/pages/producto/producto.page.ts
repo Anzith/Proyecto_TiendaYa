@@ -1,19 +1,33 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
+import { Router } from '@angular/router';
 import {
   IonBackButton,
+  IonBadge,
   IonButton,
   IonButtons,
+  IonCard,
+  IonCardContent,
+  IonCardHeader,
+  IonCardSubtitle,
+  IonCardTitle,
   IonContent,
+  IonFab,
+  IonFabButton,
   IonFooter,
   IonHeader,
   IonIcon,
+  IonItem,
+  IonLabel,
+  IonList,
+  IonListHeader,
+  IonNote,
   IonTitle,
   IonToolbar,
   ToastController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { add } from 'ionicons/icons';
+import { add, carOutline, cartOutline, colorPaletteOutline, pricetagOutline } from 'ionicons/icons';
 import { TiendaService } from '../../services/tienda.service';
 
 const ESCALA_MINIMA = 1;
@@ -24,10 +38,35 @@ const INTERVALO_DOBLE_TOQUE = 300;
   selector: 'app-producto',
   templateUrl: './producto.page.html',
   styleUrls: ['./producto.page.scss'],
-  imports: [DecimalPipe, IonHeader, IonToolbar, IonButtons, IonBackButton, IonTitle, IonContent, IonFooter, IonButton, IonIcon],
+  imports: [
+    DecimalPipe,
+    IonHeader,
+    IonToolbar,
+    IonButtons,
+    IonBackButton,
+    IonTitle,
+    IonContent,
+    IonCard,
+    IonCardHeader,
+    IonCardSubtitle,
+    IonCardTitle,
+    IonCardContent,
+    IonList,
+    IonListHeader,
+    IonItem,
+    IonLabel,
+    IonNote,
+    IonFab,
+    IonFabButton,
+    IonBadge,
+    IonFooter,
+    IonButton,
+    IonIcon,
+  ],
 })
 export class ProductoPage {
-  private readonly tienda = inject(TiendaService);
+  protected readonly tienda = inject(TiendaService);
+  private readonly router = inject(Router);
   private readonly toast = inject(ToastController);
   readonly id = input.required<string>();
 
@@ -41,7 +80,7 @@ export class ProductoPage {
   private ultimoToque = 0;
 
   constructor() {
-    addIcons({ add });
+    addIcons({ add, cartOutline, pricetagOutline, colorPaletteOutline, carOutline });
   }
 
   protected iniciarZoom(evento: TouchEvent): void {
@@ -77,6 +116,10 @@ export class ProductoPage {
 
   protected restablecerZoom(): void {
     this.escala.set(ESCALA_MINIMA);
+  }
+
+  protected irAlCarrito(): void {
+    this.router.navigateByUrl('/carrito');
   }
 
   protected async agregar(): Promise<void> {

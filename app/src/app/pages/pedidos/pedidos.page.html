@@ -1,0 +1,56 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Mis pedidos</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  @for (p of pedidos.pedidos(); track p.id) {
+    <ion-card class="pedido">
+      <ion-card-header>
+        <div class="encabezado">
+          <ion-card-title>Pedido #{{ p.id }}</ion-card-title>
+          @if (p.estado === 'sincronizado') {
+            <ion-badge color="success">
+              <ion-icon name="cloud-done-outline"></ion-icon>
+              Sincronizado
+            </ion-badge>
+          } @else {
+            <ion-badge color="warning">
+              <ion-icon name="cloud-offline-outline"></ion-icon>
+              Pendiente
+            </ion-badge>
+          }
+        </div>
+        <ion-card-subtitle>{{ p.fecha | date: 'dd/MM/yyyy, h:mm a' }}</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        @for (item of p.items; track item.producto.id) {
+          <div class="fila">
+            <span>{{ item.cantidad }} × {{ item.producto.nombre }}</span>
+            <span>$ {{ item.producto.precio * item.cantidad | number: '1.2-2' }}</span>
+          </div>
+        }
+        <div class="fila total">
+          <span>Total</span>
+          <span>$ {{ p.total | number: '1.2-2' }}</span>
+        </div>
+        @if (p.sincronizadoEn) {
+          <p class="nota">Enviado al servidor el {{ p.sincronizadoEn | date: 'dd/MM/yyyy, h:mm:ss a' }}</p>
+        } @else {
+          <p class="nota">Se enviará al servidor cuando haya conexión.</p>
+        }
+      </ion-card-content>
+    </ion-card>
+  } @empty {
+    <div class="vacio">
+      <ion-icon name="receipt-outline"></ion-icon>
+      <h2>Aún no tienes pedidos</h2>
+      <p>Cuando completes una compra aparecerá aquí.</p>
+      <ion-button (click)="irAlCatalogo()">Ver catálogo</ion-button>
+    </div>
+  }
+</ion-content>

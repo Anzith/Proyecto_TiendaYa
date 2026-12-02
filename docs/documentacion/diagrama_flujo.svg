@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 900" font-family="Arial, Helvetica, sans-serif" font-size="15">
+  <defs>
+    <marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+  </defs>
+  <rect width="760" height="900" fill="#ffffff"/>
+  <text x="380" y="36" text-anchor="middle" font-size="20" font-weight="bold" fill="#222">TiendaYa: detección, guardado local y sincronización</text>
+
+  <g fill="#f2f2f2" stroke="#333" stroke-width="1.5">
+    <rect x="240" y="60" width="280" height="50" rx="25"/>
+    <rect x="250" y="150" width="260" height="60" rx="8"/>
+    <polygon points="380,250 490,305 380,360 270,305"/>
+  </g>
+  <text x="380" y="91" text-anchor="middle" font-weight="bold">Usuario toca "Continuar al pago"</text>
+  <text x="380" y="176" text-anchor="middle">PedidosService crea el pedido</text>
+  <text x="380" y="196" text-anchor="middle">(estado: pendiente)</text>
+  <text x="380" y="300" text-anchor="middle" font-weight="bold">¿Hay conexión?</text>
+  <text x="380" y="320" text-anchor="middle" font-size="12">NetworkService.conectado()</text>
+
+  <g fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5">
+    <rect x="510" y="400" width="220" height="60" rx="8"/>
+    <rect x="510" y="500" width="220" height="60" rx="8"/>
+  </g>
+  <text x="620" y="426" text-anchor="middle">Enviar al servidor</text>
+  <text x="620" y="446" text-anchor="middle" font-size="12">ApiService.enviarPedido()</text>
+  <text x="620" y="526" text-anchor="middle">Marcar como sincronizado</text>
+  <text x="620" y="546" text-anchor="middle" font-size="12">y guardar en Ionic Storage</text>
+
+  <g fill="#fff3e0" stroke="#e65100" stroke-width="1.5">
+    <rect x="15" y="400" width="270" height="60" rx="8"/>
+    <rect x="15" y="500" width="270" height="60" rx="8"/>
+    <rect x="15" y="600" width="270" height="60" rx="8"/>
+  </g>
+  <text x="150" y="426" text-anchor="middle">Guardar el pedido pendiente</text>
+  <text x="150" y="446" text-anchor="middle" font-size="12">en Ionic Storage (celular)</text>
+  <text x="150" y="526" text-anchor="middle">Mensaje: "Estás sin conexión,</text>
+  <text x="150" y="546" text-anchor="middle">tus datos se guardarán localmente"</text>
+  <text x="150" y="626" text-anchor="middle">Esperar a que vuelva internet</text>
+  <text x="150" y="646" text-anchor="middle" font-size="12">(el banner muestra "Sin conexión")</text>
+
+  <g fill="#e3f2fd" stroke="#1565c0" stroke-width="1.5">
+    <polygon points="150,700 260,750 150,800 40,750"/>
+    <rect x="330" y="720" width="260" height="60" rx="8"/>
+  </g>
+  <text x="150" y="746" text-anchor="middle" font-weight="bold">¿Volvió la conexión?</text>
+  <text x="150" y="764" text-anchor="middle" font-size="12">networkStatusChange</text>
+  <text x="460" y="746" text-anchor="middle">Sincronizar todos los pendientes</text>
+  <text x="460" y="766" text-anchor="middle" font-size="12">sincronizarPendientes()</text>
+
+  <g fill="#f2f2f2" stroke="#333" stroke-width="1.5">
+    <rect x="510" y="830" width="220" height="50" rx="25"/>
+  </g>
+  <text x="620" y="860" text-anchor="middle" font-weight="bold">Pedido en el servidor</text>
+
+  <g stroke="#333" stroke-width="1.5" fill="none" marker-end="url(#flecha)">
+    <line x1="380" y1="110" x2="380" y2="148"/>
+    <line x1="380" y1="210" x2="380" y2="248"/>
+    <polyline points="490,305 620,305 620,398"/>
+    <polyline points="270,305 150,305 150,398"/>
+    <line x1="620" y1="460" x2="620" y2="498"/>
+    <line x1="150" y1="460" x2="150" y2="498"/>
+    <line x1="150" y1="560" x2="150" y2="598"/>
+    <line x1="150" y1="660" x2="150" y2="698"/>
+    <line x1="260" y1="750" x2="328" y2="750"/>
+    <polyline points="40,750 6,750 6,630 13,630"/>
+    <polyline points="590,735 745,735 745,430 732,430"/>
+    <line x1="620" y1="560" x2="620" y2="828"/>
+  </g>
+  <g font-size="13" font-weight="bold">
+    <text x="545" y="296" fill="#2e7d32">Sí</text>
+    <text x="200" y="296" fill="#e65100">No</text>
+    <text x="280" y="742" fill="#1565c0">Sí</text>
+    <text x="10" y="700" fill="#1565c0">No</text>
+  </g>
+</svg>

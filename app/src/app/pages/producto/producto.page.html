@@ -30,14 +30,47 @@
       {{ escala() > 1 ? 'Doble toque para restablecer' : 'Pellizca la imagen para hacer zoom' }}
     </p>
 
-    <span class="categoria">{{ p.categoria }}</span>
-    <h1>{{ p.nombre }}</h1>
-    <p class="variante">{{ p.variante }}</p>
-    <p class="precio">$ {{ p.precio | number: '1.2-2' }}</p>
-    <p class="descripcion">{{ p.descripcion }}</p>
+    <ion-card class="info">
+      <ion-card-header>
+        <ion-card-subtitle>{{ p.categoria }}</ion-card-subtitle>
+        <ion-card-title>{{ p.nombre }}</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <p class="precio">$ {{ p.precio | number: '1.2-2' }}</p>
+        <p class="descripcion">{{ p.descripcion }}</p>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-list class="detalles" lines="full">
+      <ion-list-header>Detalles</ion-list-header>
+      <ion-item>
+        <ion-icon slot="start" name="pricetag-outline"></ion-icon>
+        <ion-label>Categoría</ion-label>
+        <ion-note slot="end">{{ p.categoria }}</ion-note>
+      </ion-item>
+      <ion-item>
+        <ion-icon slot="start" name="color-palette-outline"></ion-icon>
+        <ion-label>Variante</ion-label>
+        <ion-note slot="end">{{ p.variante }}</ion-note>
+      </ion-item>
+      <ion-item lines="none">
+        <ion-icon slot="start" name="car-outline"></ion-icon>
+        <ion-label>Envío</ion-label>
+        <ion-note slot="end">$ {{ tienda.costoEnvio | number: '1.2-2' }}</ion-note>
+      </ion-item>
+    </ion-list>
   } @else {
     <p>Producto no encontrado.</p>
   }
+
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button (click)="irAlCarrito()" aria-label="Ir al carrito">
+      <ion-icon name="cart-outline"></ion-icon>
+    </ion-fab-button>
+    @if (tienda.cantidadCarrito()) {
+      <ion-badge class="contador">{{ tienda.cantidadCarrito() }}</ion-badge>
+    }
+  </ion-fab>
 </ion-content>
 
 @if (producto()) {

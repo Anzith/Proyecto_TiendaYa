@@ -1,0 +1,109 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/catalogo" text=""></ion-back-button>
+    </ion-buttons>
+    <ion-title>Mi carrito ({{ tienda.cantidadCarrito() }})</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  @if (tienda.carrito().length) {
+    <ion-list class="lista">
+      @for (item of tienda.carrito(); track item.producto.id) {
+        <ion-item-sliding>
+          <ion-item class="item">
+            <ion-thumbnail slot="start">
+              <img class="img-placeholder" [src]="item.producto.imagen" [alt]="item.producto.nombre" />
+            </ion-thumbnail>
+            <ion-label>
+              <h2>{{ item.producto.nombre }}</h2>
+              <p>{{ item.producto.variante }}</p>
+              <h3 class="precio">$ {{ item.producto.precio * item.cantidad | number: '1.2-2' }}</h3>
+            </ion-label>
+            <div class="acciones" slot="end">
+              <ion-button fill="clear" size="small" color="medium" (click)="eliminar(item)">
+                <ion-icon slot="start" name="trash-outline"></ion-icon>
+                Eliminar
+              </ion-button>
+              <div class="cantidad">
+                <button (click)="tienda.cambiarCantidad(item.producto.id, -1)" [disabled]="item.cantidad <= 1" aria-label="Restar">
+                  <ion-icon name="remove"></ion-icon>
+                </button>
+                <span>{{ item.cantidad }}</span>
+                <button (click)="tienda.cambiarCantidad(item.producto.id, 1)" aria-label="Sumar">
+                  <ion-icon name="add"></ion-icon>
+                </button>
+              </div>
+            </div>
+          </ion-item>
+          <ion-item-options side="end">
+            <ion-item-option color="danger" (click)="eliminar(item)">
+              <ion-icon slot="start" name="trash-outline"></ion-icon>
+              Eliminar
+            </ion-item-option>
+          </ion-item-options>
+        </ion-item-sliding>
+      }
+    </ion-list>
+
+    <div class="ion-padding-horizontal cupon">
+      <p class="titulo-cupon">¿Tienes un cupón?</p>
+      <div class="campo-cupon">
+        <ion-input
+          placeholder="Código de descuento"
+          [(ngModel)]="cupon"
+          (ionInput)="mensajeCupon.set(null)"
+          (keyup.enter)="aplicarCupon()"
+          [disabled]="tienda.descuento() > 0"
+        ></ion-input>
+        <ion-button fill="clear" (click)="aplicarCupon()" [disabled]="tienda.descuento() > 0">Aplicar</ion-button>
+      </div>
+      @if (mensajeCupon(); as m) {
+        <p [class.error-campo]="!m.valido" [class.exito]="m.valido">{{ m.texto }}</p>
+      }
+    </div>
+  } @else {
+    <div class="vacio">
+      <ion-icon name="cart-outline"></ion-icon>
+      <h2>Tu carrito está vacío</h2>
+      <p>Agrega productos desde el catálogo.</p>
+      <ion-button (click)="seguirComprando()">Ver catálogo</ion-button>
+    </div>
+  }
+</ion-content>
+
+@if (tienda.carrito().length) {
+  <ion-footer id="pie-carrito" class="ion-no-border">
+    <ion-card class="resumen">
+      <ion-card-content>
+        <div class="fila">
+          <span>Subtotal ({{ tienda.cantidadCarrito() }} productos)</span>
+          <span>$ {{ tienda.subtotal() | number: '1.2-2' }}</span>
+        </div>
+        @if (tienda.montoDescuento()) {
+          <div class="fila">
+            <span>Descuento</span>
+            <span>- $ {{ tienda.montoDescuento() | number: '1.2-2' }}</span>
+          </div>
+        }
+        <div class="fila">
+          <span>Envío</span>
+          <span>$ {{ tienda.envio() | number: '1.2-2' }}</span>
+        </div>
+        <div class="fila">
+          <span>ITBIS / impuestos</span>
+          <span>Incluidos</span>
+        </div>
+        <div class="fila total">
+          <span>Total</span>
+          <span>$ {{ tienda.total() | number: '1.2-2' }}</span>
+        </div>
+      </ion-card-content>
+    </ion-card>
+    <div class="ion-padding-horizontal botones">
+      <ion-button expand="block" (click)="continuarAlPago()">Continuar al pago</ion-button>
+      <ion-button expand="block" fill="clear" (click)="seguirComprando()">Seguir comprando</ion-button>
+    </div>
+  </ion-footer>
+}

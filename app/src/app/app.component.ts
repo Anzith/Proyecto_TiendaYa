@@ -25,6 +25,7 @@ import {
   homeOutline,
   logInOutline,
   logOutOutline,
+  receiptOutline,
   shirtOutline,
   storefront,
   storefrontOutline,
@@ -59,6 +60,7 @@ export class AppComponent {
   protected readonly paginas = [
     { titulo: 'Catálogo', url: '/catalogo', icono: 'storefront-outline' },
     { titulo: 'Carrito', url: '/carrito', icono: 'cart-outline' },
+    { titulo: 'Mis pedidos', url: '/pedidos', icono: 'receipt-outline' },
   ];
 
   protected readonly categorias = [
@@ -81,6 +83,7 @@ export class AppComponent {
       homeOutline,
       logInOutline,
       logOutOutline,
+      receiptOutline,
     });
   }
 

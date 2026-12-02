@@ -1,6 +1,6 @@
 # TiendaYa
 
-App móvil de tienda en línea hecha con Ionic, Angular y Capacitor. Permite explorar un catálogo de productos, filtrarlos por categoría, ver su detalle y gestionar un carrito de compras.
+App móvil de tienda en línea hecha con Ionic, Angular y Capacitor. Permite explorar un catálogo de productos, filtrarlos por categoría, ver su detalle, gestionar un carrito de compras y realizar pedidos.
 
 ## Estructura del proyecto
 
@@ -9,13 +9,14 @@ Proyecto_TiendaYa/
 ├── app/                        Código fuente de la app
 │   └── src/
 │       ├── app/
-│       │   ├── models/         Tipos de datos (Producto, ItemCarrito)
+│       │   ├── models/         Tipos de datos (Producto, ItemCarrito, Pedido)
 │       │   ├── services/       Lógica compartida entre pantallas
 │       │   ├── pages/          Una carpeta por pantalla
 │       │   │   ├── login/
 │       │   │   ├── catalogo/
 │       │   │   ├── carrito/
-│       │   │   └── producto/
+│       │   │   ├── producto/
+│       │   │   └── pedidos/
 │       │   ├── app.component.* Menú lateral y contenedor principal
 │       │   └── app.routes.ts   Rutas de navegación
 │       ├── theme/              Colores y variables de diseño
@@ -28,7 +29,11 @@ Proyecto_TiendaYa/
 Contiene todo el código que la app ejecuta.
 
 - **`pages/`**: cada pantalla tiene su carpeta con tres archivos: `.html` (vista), `.ts` (lógica) y `.scss` (estilos).
-- **`services/`**: `TiendaService` guarda los productos, el carrito y la sesión del usuario. Todas las pantallas leen y modifican los datos a través de él, así se mantienen sincronizadas.
+- **`services/`**: lógica compartida entre pantallas.
+  - `TiendaService`: productos, carrito y sesión del usuario.
+  - `PedidosService`: crea los pedidos y los envía al servidor.
+  - `ApiService`: comunicación con el servidor (API de prueba en `jsonplaceholder.typicode.com`).
+  - `NetworkService`: estado de la conexión a internet.
 - **`models/`**: define la forma de los datos que usa la app.
 - **`app.component.*`**: contiene el menú lateral y el espacio donde se muestra cada pantalla.
 - **`app.routes.ts`**: define qué pantalla se abre en cada ruta.
@@ -45,6 +50,7 @@ Contiene la documentación del proyecto: capturas, explicaciones y copias de fra
 | Catálogo  | `/catalogo`     | Lista de productos con buscador y filtros por categoría           |
 | Producto  | `/producto/:id` | Detalle de un producto                                            |
 | Carrito   | `/carrito`      | Productos agregados, cantidades, cupón de descuento y total       |
+| Pedidos   | `/pedidos`      | Historial de pedidos y su estado de envío al servidor             |
 
 ## Cómo correrla
 

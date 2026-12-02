@@ -102,7 +102,9 @@
       </ion-card-content>
     </ion-card>
     <div class="ion-padding-horizontal botones">
-      <ion-button expand="block" (click)="continuarAlPago()">Continuar al pago</ion-button>
+      <ion-button expand="block" (click)="continuarAlPago()" [disabled]="procesando()">
+        {{ procesando() ? 'Procesando...' : 'Continuar al pago' }}
+      </ion-button>
       <ion-button expand="block" fill="clear" (click)="seguirComprando()">Seguir comprando</ion-button>
     </div>
   </ion-footer>

@@ -27,6 +27,7 @@ import {
 import { addIcons } from 'ionicons';
 import { add, cartOutline, remove, trashOutline } from 'ionicons/icons';
 import { ItemCarrito } from '../../models/producto';
+import { PedidosService } from '../../services/pedidos.service';
 import { TiendaService } from '../../services/tienda.service';
 
 @Component({
@@ -59,6 +60,7 @@ import { TiendaService } from '../../services/tienda.service';
 })
 export class CarritoPage {
   protected readonly tienda = inject(TiendaService);
+  private readonly pedidos = inject(PedidosService);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastController);
 
@@ -102,13 +104,28 @@ export class CarritoPage {
     );
   }
 
+  protected readonly procesando = signal(false);
+
   protected async continuarAlPago(): Promise<void> {
-    const aviso = await this.toast.create({
-      message: 'El checkout estará disponible próximamente',
-      duration: 1500,
-      position: 'bottom',
-      positionAnchor: 'pie-carrito',
-    });
+    if (this.procesando()) {
+      return;
+    }
+    this.procesando.set(true);
+    try {
+      const pedido = await this.pedidos.crearPedido();
+      this.cupon = '';
+      this.mensajeCupon.set(null);
+      await this.router.navigateByUrl('/pedidos', { replaceUrl: true });
+      await this.avisar(`Pedido #${pedido.id} realizado`);
+    } catch {
+      await this.avisar('No se pudo enviar el pedido. Revisa tu conexión.');
+    } finally {
+      this.procesando.set(false);
+    }
+  }
+
+  private async avisar(mensaje: string): Promise<void> {
+    const aviso = await this.toast.create({ message: mensaje, duration: 2000, position: 'top' });
     await aviso.present();
   }
 

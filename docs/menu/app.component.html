@@ -1,0 +1,79 @@
+<ion-app>
+  <ion-split-pane contentId="main-content" when="md">
+    <ion-menu contentId="main-content" type="overlay">
+      <ion-header class="ion-no-border">
+        <div class="encabezado">
+          <div class="logo">
+            <ion-icon name="storefront"></ion-icon>
+          </div>
+          <div>
+            <h2>TiendaYa</h2>
+            <p>{{ tienda.usuario() ? 'Hola, ' + tienda.usuario() : 'Explorando como invitado' }}</p>
+          </div>
+        </div>
+      </ion-header>
+
+      <ion-content>
+        <ion-list lines="none">
+          <ion-list-header>Navegación</ion-list-header>
+          @for (p of paginas; track p.url) {
+            <ion-menu-toggle [autoHide]="false">
+              <ion-item
+                routerDirection="root"
+                [routerLink]="[p.url]"
+                [detail]="false"
+                routerLinkActive="seleccionado"
+                [routerLinkActiveOptions]="{ exact: true }"
+              >
+                <ion-icon aria-hidden="true" slot="start" [name]="p.icono"></ion-icon>
+                <ion-label>{{ p.titulo }}</ion-label>
+                @if (p.url === '/carrito' && tienda.cantidadCarrito()) {
+                  <ion-badge slot="end" color="primary">{{ tienda.cantidadCarrito() }}</ion-badge>
+                }
+              </ion-item>
+            </ion-menu-toggle>
+          }
+        </ion-list>
+
+        <ion-list lines="none">
+          <ion-list-header>Categorías</ion-list-header>
+          @for (c of categorias; track c.nombre) {
+            <ion-menu-toggle [autoHide]="false">
+              <ion-item
+                routerDirection="root"
+                routerLink="/catalogo"
+                [queryParams]="{ categoria: c.nombre }"
+                [detail]="false"
+              >
+                <ion-icon aria-hidden="true" slot="start" [name]="c.icono"></ion-icon>
+                <ion-label>{{ c.nombre }}</ion-label>
+              </ion-item>
+            </ion-menu-toggle>
+          }
+        </ion-list>
+
+        <ion-list lines="none">
+          <ion-list-header>Cuenta</ion-list-header>
+          <ion-menu-toggle [autoHide]="false">
+            @if (tienda.usuario()) {
+              <ion-item [detail]="false" button (click)="cerrarSesion()">
+                <ion-icon aria-hidden="true" slot="start" name="log-out-outline"></ion-icon>
+                <ion-label>Cerrar sesión</ion-label>
+              </ion-item>
+            } @else {
+              <ion-item [detail]="false" routerLink="/login" routerDirection="root">
+                <ion-icon aria-hidden="true" slot="start" name="log-in-outline"></ion-icon>
+                <ion-label>Iniciar sesión</ion-label>
+              </ion-item>
+            }
+          </ion-menu-toggle>
+        </ion-list>
+      </ion-content>
+
+      <ion-footer class="ion-no-border">
+        <p class="version">TiendaYa v1.0</p>
+      </ion-footer>
+    </ion-menu>
+    <ion-router-outlet id="main-content"></ion-router-outlet>
+  </ion-split-pane>
+</ion-app>

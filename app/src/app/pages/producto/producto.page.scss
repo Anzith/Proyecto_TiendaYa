@@ -31,29 +31,48 @@
   margin: 0 0 12px;
 }
 
-.categoria {
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  color: #777;
-}
+.info {
+  margin: 0 0 12px;
+  box-shadow: none;
+  border: 1px solid var(--tienda-borde);
+  border-radius: var(--tienda-radio);
 
-h1 {
-  font-size: 1.4rem;
-  font-weight: 700;
-  margin: 4px 0;
-}
-
-.variante {
-  color: #666;
-  margin: 0;
+  ion-card-title {
+    font-size: 1.4rem;
+    font-weight: 700;
+  }
 }
 
 .precio {
   font-size: 1.3rem;
   font-weight: 700;
+  color: var(--ion-text-color);
+  margin-bottom: 8px;
 }
 
 .descripcion {
   color: #444;
   line-height: 1.5;
+}
+
+.detalles {
+  border: 1px solid var(--tienda-borde);
+  border-radius: var(--tienda-radio);
+  padding-top: 0;
+  margin-bottom: 72px;
+
+  ion-icon {
+    color: #666;
+  }
+}
+
+ion-fab {
+  .contador {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    border-radius: 10px;
+    --background: var(--ion-color-danger);
+    z-index: 11;
+  }
 }
