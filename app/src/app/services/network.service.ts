@@ -1,16 +1,34 @@
 import { Injectable, signal } from '@angular/core';
-import { ConnectionType } from '@capacitor/network';
+import { Network, ConnectionType } from '@capacitor/network';
 
-/**
- * Lleva la cuenta de si el celular tiene internet o no.
- *
- * El resto de la app no habla con el plugin de red directamente: lee estas dos
- * señales y Angular actualiza la pantalla solo cuando cambian.
- * - `conectado`: true si hay internet.
- * - `tipoConexion`: 'wifi', 'cellular', 'none' o 'unknown'.
- */
 @Injectable({ providedIn: 'root' })
 export class NetworkService {
-  readonly conectado = signal(true);
+
+  readonly conectado = signal(navigator.onLine);
   readonly tipoConexion = signal<ConnectionType>('unknown');
+
+  constructor() {
+    void this.inicializar();
+
+    window.addEventListener('online', () => {
+      this.conectado.set(true);
+    });
+
+    window.addEventListener('offline', () => {
+      this.conectado.set(false);
+      this.tipoConexion.set('none');
+    });
+  }
+
+  private async inicializar(): Promise<void> {
+    await Network.addListener('networkStatusChange', (estado) => {
+      this.conectado.set(estado.connected);
+      this.tipoConexion.set(estado.connectionType);
+    });
+
+    const estado = await Network.getStatus();
+
+    this.conectado.set(estado.connected);
+    this.tipoConexion.set(estado.connectionType);
+  }
 }

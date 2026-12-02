@@ -1,3 +1,4 @@
+
 import { Component, inject, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -29,6 +30,7 @@ import { add, cartOutline, remove, trashOutline } from 'ionicons/icons';
 import { ItemCarrito } from '../../models/producto';
 import { PedidosService } from '../../services/pedidos.service';
 import { TiendaService } from '../../services/tienda.service';
+import { NetworkService } from '../../services/network.service';
 
 @Component({
   selector: 'app-carrito',
@@ -63,6 +65,7 @@ export class CarritoPage {
   private readonly pedidos = inject(PedidosService);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastController);
+  private readonly network = inject(NetworkService);
 
   protected cupon = '';
   protected readonly mensajeCupon = signal<{ texto: string; valido: boolean } | null>(null);
@@ -106,26 +109,53 @@ export class CarritoPage {
 
   protected readonly procesando = signal(false);
 
+  // Realizar pedidos con o sin conexión.
   protected async continuarAlPago(): Promise<void> {
     if (this.procesando()) {
       return;
     }
+
     this.procesando.set(true);
+
     try {
       const pedido = await this.pedidos.crearPedido();
+
       this.cupon = '';
       this.mensajeCupon.set(null);
-      await this.router.navigateByUrl('/pedidos', { replaceUrl: true });
-      await this.avisar(`Pedido #${pedido.id} realizado`);
+
+      await this.router.navigateByUrl('/pedidos', {
+        replaceUrl: true
+      });
+
+      // Avisar si el pedido quedó guardado localmente.
+      if (pedido.estado === 'pendiente') {
+        await this.avisar(
+          !this.network.conectado()
+            ? 'Estás sin conexión, tus datos se guardarán localmente'
+            : 'Pedido guardado localmente, pendiente de sincronización'
+        );
+      } else {
+        await this.avisar(
+          `Pedido #${pedido.id} realizado`
+        );
+      }
+
     } catch {
-      await this.avisar('No se pudo enviar el pedido. Revisa tu conexión.');
+      await this.avisar(
+        'No se pudo completar el pedido. Inténtalo nuevamente.'
+      );
     } finally {
       this.procesando.set(false);
     }
   }
 
   private async avisar(mensaje: string): Promise<void> {
-    const aviso = await this.toast.create({ message: mensaje, duration: 2000, position: 'top' });
+    const aviso = await this.toast.create({
+      message: mensaje,
+      duration: 4000,
+      position: 'top'
+    });
+
     await aviso.present();
   }
 
