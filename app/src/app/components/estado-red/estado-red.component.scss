@@ -1,1 +1,27 @@
+.barra-red {
+  width: 100%;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+}
 
+.sin-conexion {
+  background-color: #dc2626;
+}
+
+.en-linea {
+  background-color: #16a34a;
+}
+
+.punto {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background-color: white;
+}
