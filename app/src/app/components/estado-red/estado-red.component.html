@@ -1,1 +1,13 @@
+@if (mostrarSinConexion()) {
+  <div class="barra-red sin-conexion">
+    <span class="punto"></span>
+    Sin conexión
+  </div>
+}
 
+@if (mostrarEnLinea()) {
+  <div class="barra-red en-linea">
+    <span class="punto"></span>
+    En línea
+  </div>
+}
