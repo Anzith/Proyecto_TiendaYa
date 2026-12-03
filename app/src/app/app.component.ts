@@ -1,3 +1,4 @@
+
 import { Component, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import {
@@ -31,6 +32,7 @@ import {
   storefrontOutline,
 } from 'ionicons/icons';
 import { TiendaService } from './services/tienda.service';
+import { EstadoRedComponent } from './components/estado-red/estado-red.component';
 
 @Component({
   selector: 'app-root',
@@ -54,6 +56,7 @@ import { TiendaService } from './services/tienda.service';
     IonLabel,
     IonRouterLink,
     IonRouterOutlet,
+    EstadoRedComponent,
   ],
 })
 export class AppComponent {
