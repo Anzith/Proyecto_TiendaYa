@@ -77,3 +77,14 @@ ion-item.seleccionado {
   color: #999;
   margin: 12px 0;
 }
+ion-app {
+  display: flex;
+  flex-direction: column;
+}
+
+ion-split-pane {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  height: auto;
+}
