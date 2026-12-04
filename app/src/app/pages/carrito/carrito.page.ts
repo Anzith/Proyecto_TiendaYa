@@ -1,4 +1,3 @@
-
 import { Component, inject, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -109,7 +108,8 @@ export class CarritoPage {
 
   protected readonly procesando = signal(false);
 
-  // Realizar pedidos con o sin conexión.
+  // Crea el pedido con o sin conexión. PedidosService decide si se envía
+  // ahora o queda guardado; aquí solo navegamos y avisamos al usuario.
   protected async continuarAlPago(): Promise<void> {
     if (this.procesando()) {
       return;
@@ -127,7 +127,8 @@ export class CarritoPage {
         replaceUrl: true
       });
 
-      // Avisar si el pedido quedó guardado localmente.
+      // Si quedó pendiente puede ser por dos motivos: no hay internet, o
+      // sí hay pero el servidor no respondió. Cada caso tiene su mensaje.
       if (pedido.estado === 'pendiente') {
         await this.avisar(
           !this.network.conectado()

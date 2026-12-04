@@ -1,5 +1,15 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { Categoria, ItemCarrito, Producto } from '../models/producto';
+import { AlmacenamientoService } from './almacenamiento.service';
+
+// Nombre con el que se guarda el carrito en Ionic Storage.
+const CLAVE_CARRITO = 'carrito';
+
+// Lo que se guarda del carrito: los productos y el cupón aplicado.
+interface CarritoGuardado {
+  items: ItemCarrito[];
+  descuento: number;
+}
 
 @Injectable({ providedIn: 'root' })
 export class TiendaService {
@@ -29,6 +39,39 @@ export class TiendaService {
   readonly montoDescuento = computed(() => this.subtotal() * this.descuento());
   readonly envio = computed(() => (this.carrito().length ? this.costoEnvio : 0));
   readonly total = computed(() => this.subtotal() - this.montoDescuento() + this.envio());
+
+  private readonly almacenamiento = inject(AlmacenamientoService);
+
+  // Evita guardar antes de terminar de leer lo que ya había en el celular.
+  // Si no, el carrito vacío del arranque borraría el carrito guardado.
+  private carritoCargado = false;
+
+  constructor() {
+    void this.cargarCarrito();
+
+    // El carrito se guarda en el celular cada vez que cambia. Así no se
+    // pierde si la app se cierra o se recarga, haya o no internet.
+    effect(() => {
+      const datos: CarritoGuardado = { items: this.carrito(), descuento: this.descuento() };
+      if (this.carritoCargado) {
+        void this.almacenamiento.guardar(CLAVE_CARRITO, datos).catch(console.error);
+      }
+    });
+  }
+
+  // Recupera el carrito que quedó guardado la última vez que se usó la app.
+  private async cargarCarrito(): Promise<void> {
+    try {
+      const guardado: CarritoGuardado | null = await this.almacenamiento.obtener(CLAVE_CARRITO);
+      // Si el usuario ya agregó algo mientras se leía, no lo pisamos.
+      if (guardado && Array.isArray(guardado.items) && !this.carrito().length) {
+        this.carrito.set(guardado.items);
+        this.descuento.set(guardado.descuento ?? 0);
+      }
+    } finally {
+      this.carritoCargado = true;
+    }
+  }
 
   iniciarSesion(correo: string): void {
     const nombre = correo.split('@')[0];

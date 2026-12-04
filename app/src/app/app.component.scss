@@ -77,6 +77,10 @@ ion-item.seleccionado {
   color: #999;
   margin: 12px 0;
 }
+
+// La barra de conexión va arriba del menú y las pantallas. Con flex en
+// columna, la barra ocupa su alto y el split-pane toma el resto, así
+// ninguna de las dos tapa a la otra.
 ion-app {
   display: flex;
   flex-direction: column;

@@ -1,4 +1,6 @@
 :host {
+  // Que no se encoja cuando el contenido de abajo crece y que quede
+  // por encima del menú lateral.
   display: block;
   flex-shrink: 0;
   position: relative;

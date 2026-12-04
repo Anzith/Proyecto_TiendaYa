@@ -11,6 +11,7 @@ Proyecto_TiendaYa/
 │       ├── app/
 │       │   ├── models/         Tipos de datos (Producto, ItemCarrito, Pedido)
 │       │   ├── services/       Lógica compartida entre pantallas
+│       │   ├── components/     Piezas visuales reutilizables (indicador de red)
 │       │   ├── pages/          Una carpeta por pantalla
 │       │   │   ├── login/
 │       │   │   ├── catalogo/
@@ -31,9 +32,11 @@ Contiene todo el código que la app ejecuta.
 - **`pages/`**: cada pantalla tiene su carpeta con tres archivos: `.html` (vista), `.ts` (lógica) y `.scss` (estilos).
 - **`services/`**: lógica compartida entre pantallas.
   - `TiendaService`: productos, carrito y sesión del usuario.
-  - `PedidosService`: crea los pedidos y los envía al servidor.
+  - `PedidosService`: crea los pedidos, los guarda en el celular y los envía al servidor cuando hay conexión.
   - `ApiService`: comunicación con el servidor (API de prueba en `jsonplaceholder.typicode.com`).
   - `NetworkService`: estado de la conexión a internet.
+  - `AlmacenamientoService`: guarda y lee datos en el celular con Ionic Storage.
+- **`components/`**: piezas visuales que se usan fuera de una pantalla concreta. Por ahora, `estado-red`, la barra que avisa si hay o no conexión.
 - **`models/`**: define la forma de los datos que usa la app.
 - **`app.component.*`**: contiene el menú lateral y el espacio donde se muestra cada pantalla.
 - **`app.routes.ts`**: define qué pantalla se abre en cada ruta.

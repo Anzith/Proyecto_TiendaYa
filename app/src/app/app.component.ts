@@ -1,4 +1,3 @@
-
 import { Component, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import {
@@ -31,6 +30,7 @@ import {
   storefront,
   storefrontOutline,
 } from 'ionicons/icons';
+import { PedidosService } from './services/pedidos.service';
 import { TiendaService } from './services/tienda.service';
 import { EstadoRedComponent } from './components/estado-red/estado-red.component';
 
@@ -75,6 +75,11 @@ export class AppComponent {
   protected readonly tienda = inject(TiendaService);
   private readonly router = inject(Router);
   private readonly alerta = inject(AlertController);
+
+  // Creamos PedidosService apenas abre la app para que los pedidos
+  // pendientes se sincronicen aunque el usuario no entre al carrito
+  // ni a Mis pedidos.
+  private readonly pedidos = inject(PedidosService);
 
   constructor() {
     addIcons({
